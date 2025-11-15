@@ -35,13 +35,22 @@
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 
             @if (session('status') === 'password-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
+                <p id="password-updated-message" class="text-sm text-gray-600">{{ __('Saved.') }}</p>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        setTimeout(function() {
+                            const message = document.getElementById('password-updated-message');
+                            if (message) {
+                                message.style.transition = 'opacity 0.3s';
+                                message.style.opacity = '0';
+
+                                setTimeout(function() {
+                                    message.style.display = 'none';
+                                }, 300);
+                            }
+                        }, 2000);
+                    });
+                </script>
             @endif
         </div>
     </form>

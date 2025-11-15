@@ -15,22 +15,15 @@
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
 
-<body class="font-sans antialiased bg-[#F7F7F7] text-[#1A1A1A]"
-    x-data="{ sidebarExpanded: true }"
-    x-init="() => {
-        document.addEventListener('sidebar-toggled', (event) => {
-            sidebarExpanded = event.detail.expanded;
-        });
-    }">
+<body class="font-sans antialiased bg-[#F7F7F7] text-[#1A1A1A]">
     <!-- Fixed navigation sidebar -->
     @include('layouts.navigation')
 
     <!-- Main content area that shifts based on sidebar -->
-    <div id="main-content"
-        :class="{ 'lg:ml-64': sidebarExpanded, 'lg:ml-20': !sidebarExpanded }"
-        class="transition-all duration-300 ease-in-out">
+    <div id="main-content" class="transition-all duration-300 ease-in-out lg:ml-64">
 
         <!-- Page Heading -->
         @isset($header)
@@ -48,8 +41,49 @@
         </main>
     </div>
     <x-alert-modal /> {{-- Our confirmation modal --}}
-    <x-toast-alert type="success" />
+    @if (session()->has('message') || session()->has('status'))
+        <x-toast-alert :message="session('message') ?? session('status')" type="success" />
+    @endif
     @stack('scripts')
+    
+    <script>
+        // Update main content margin based on sidebar state
+        document.addEventListener('DOMContentLoaded', function() {
+            // Listen for sidebar toggle event
+            document.addEventListener('sidebar-toggled', function(event) {
+                const mainContent = document.getElementById('main-content');
+                const detail = event.detail;
+                
+                if (mainContent) {
+                    if (detail.expanded) {
+                        mainContent.classList.remove('lg:ml-20');
+                        mainContent.classList.add('lg:ml-64');
+                    } else {
+                        mainContent.classList.remove('lg:ml-64');
+                        mainContent.classList.add('lg:ml-20');
+                    }
+                }
+            });
+            
+            // Initialize main content margin based on initial sidebar state
+            const sidebar = document.getElementById('sidebar-nav');
+            if (sidebar) {
+                const isExpanded = sidebar.classList.contains('w-64');
+                const mainContent = document.getElementById('main-content');
+                
+                if (mainContent) {
+                    if (isExpanded) {
+                        mainContent.classList.remove('lg:ml-20');
+                        mainContent.classList.add('lg:ml-64');
+                    } else {
+                        mainContent.classList.remove('lg:ml-64');
+                        mainContent.classList.add('lg:ml-20');
+                    }
+                }
+            }
+        });
+    </script>
+    @livewireScripts
 </body>
 
 </html>

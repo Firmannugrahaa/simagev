@@ -101,7 +101,7 @@
                     @endif
                     {{-- Edit button with modal confirmation --}}
                     <button
-                      @click="document.dispatchEvent(new CustomEvent('show-alert-edit-guest-{{ $guest->id }}'))"
+                      onclick="document.dispatchEvent(new CustomEvent('show-alert-edit-guest-{{ $guest->id }}'))"
                       class="inline-flex items-center px-3 py-1.5 border border-gray-300 dark:border-gray-500 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 disabled:opacity-25 transition ease-in-out duration-150 ml-2"
                     >
                       Edit
@@ -119,7 +119,7 @@
 
                     {{-- Hapus Guest --}}
                     <button 
-                      @click="document.dispatchEvent(new CustomEvent('show-alert-delete-guest-{{ $guest->id }}'))"
+                      onclick="document.dispatchEvent(new CustomEvent('show-alert-delete-guest-{{ $guest->id }}'))"
                       class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 inline-block ml-2"
                     >
                       Hapus
@@ -183,7 +183,7 @@
 
                     {{-- Tombol Lepas Vendor dengan konfirmasi modal --}}
                     <button 
-                      @click="document.dispatchEvent(new CustomEvent('show-alert-detach-vendor-{{ $vendor->id }}'))"
+                      onclick="document.dispatchEvent(new CustomEvent('show-alert-detach-vendor-{{ $vendor->id }}'))"
                       class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 inline-block"
                     >
                       Lepas

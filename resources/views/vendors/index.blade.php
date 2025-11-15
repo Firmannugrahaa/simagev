@@ -41,7 +41,7 @@
                   {{-- Tombol Hapus dengan konfirmasi modal global --}}
                   <button
                     type="button"
-                    @click="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
+                    onclick="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
                         detail: {
                             formId: 'delete-form-vendor-{{ $vendor->id }}',
                             title: 'Konfirmasi Hapus Vendor',

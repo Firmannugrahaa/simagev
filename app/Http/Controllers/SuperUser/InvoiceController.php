@@ -13,15 +13,6 @@ class InvoiceController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Invoice::with(['event.user'])->latest();
-
-        // Filter by status
-        if ($request->has('status') && $request->status != '') {
-            $query->where('status', $request->status);
-        }
-
-        $invoices = $query->paginate(20)->withQueryString();
-
-        return view('superuser.invoices.index', compact('invoices'));
+        return view('superuser.invoices.index');
     }
 }

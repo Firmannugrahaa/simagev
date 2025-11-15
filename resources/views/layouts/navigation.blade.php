@@ -1,49 +1,20 @@
-<nav
-    x-data="{ open: false }"
-    x-init="() => {
-        // Initialize sidebar state based on screen size
-        if (window.innerWidth >= 1024) {
-            open = true;
-        } else {
-            open = false;
-        }
-
-        $watch('open', value => {
-            document.body.dispatchEvent(new CustomEvent('sidebar-toggled', { detail: { expanded: value } }));
-        });
-
-        // Handle window resize to adjust sidebar state
-        window.addEventListener('resize', () => {
-            if (window.innerWidth >= 1024) {
-                open = true;
-            } else {
-                open = false;
-            }
-        });
-    }"
-    :class="{
-        'w-64': open,
-        'w-20': !open && window.innerWidth >= 1024,
-        '-translate-x-full': !open && window.innerWidth < 1024,
-        'translate-x-0': open && window.innerWidth < 1024,
-        'block': open || window.innerWidth >= 1024
-    }"
-    class="fixed top-0 left-0 h-full bg-[#FFFFFF] text-[#1A1A1A] z-50 transition-all duration-300 ease-in-out lg:block">
+<nav id="sidebar-nav"
+    class="fixed top-0 left-0 h-full bg-[#FFFFFF] text-[#1A1A1A] z-50 transition-all duration-300 ease-in-out lg:block w-64">
 
     <div class="flex flex-col h-full">
         <!-- Logo Section -->
         <div class="p-6 border-b border-[#E0E0E0] flex items-center justify-between">
             <a href="{{ route('dashboard') }}" class="flex items-center justify-center flex-1">
-                <div class="flex items-center justify-center font-bold text-sm" x-show="open" x-transition>
+                <div id="logo-text" class="flex items-center justify-center font-bold text-sm">
                     Sistem Management Event
                 </div>
             </a>
-            <button @click="open = !open" class="p-2 rounded-lg hover:bg-[#F0F0F0] transition duration-200 text-[#1A1A1A]">
-                <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                    <path x-show="!open" x-transition stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 6h16M4 12h16M4 18h16" />
-                    <path x-show="open" x-transition stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M6 18L18 6M6 6l12 12" />
+            <button id="menu-toggle" type="button" onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-[#F0F0F0] transition duration-200 text-[#1A1A1A]">
+                <svg id="menu-icon-open" class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" style="display: block;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <svg id="menu-icon-close" class="h-6 w-6 hidden" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
@@ -58,13 +29,14 @@
                         <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
                         <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Dashboard</span>
+                    <span class="text-sm font-medium sidebar-text">Dashboard</span>
                 </a>
 
                 <!-- Manage Team/Vendor Dropdown (for Owners) -->
                 @hasrole('Owner')
-                <div x-data="{ open: {{ request()->routeIs('team-vendor.*') || request()->routeIs('team.*') || request()->routeIs('vendors.*') ? 'true' : 'false' }} }" class="relative">
-                    <button @click="open = !open"
+                <div class="relative" id="team-vendor-dropdown">
+                    <button type="button"
+                        onclick="toggleDropdown('team-vendor-dropdown-content', 'team-vendor-dropdown-icon')"
                         class="flex items-center gap-3 px-4 py-3 rounded-lg transition duration-200 hover:bg-[#F0F0F0] hover:text-black w-full text-left {{ request()->routeIs('team-vendor.*') || request()->routeIs('team.*') || request()->routeIs('vendors.*') ? 'bg-[#012A4A] text-white' : 'text-[#1A1A1A]' }}">
                         <svg class="w-6 h-6 flex-shrink-0 p-1 rounded {{ request()->routeIs('team-vendor.*') || request()->routeIs('team.*') || request()->routeIs('vendors.*') ? 'bg-[#c1dfeb] text-[#012A4A]' : 'bg-[#012A4A] text-white' }}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -73,25 +45,21 @@
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
                         <span class="text-sm font-medium">Manage Team/Vendor</span>
-                        <svg :class="{'rotate-180': open}" class="w-4 h-4 ml-auto transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" x-show="open" x-transition>
+                        <svg id="team-vendor-dropdown-icon" class="w-4 h-4 ml-auto transition-transform {{ request()->routeIs('team-vendor.*') || request()->routeIs('team.*') || request()->routeIs('vendors.*') ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </button>
 
-                    <div x-show="open" x-transition:enter="transition ease-out duration-100"
-                        x-transition:enter-start="transform opacity-0 scale-95"
-                        x-transition:enter-end="transform opacity-100 scale-100"
-                        x-transition:leave="transition ease-in duration-75"
-                        x-transition:leave-start="transform opacity-100 scale-100"
-                        x-transition:leave-end="transform opacity-0 scale-95"
-                        class="mt-2 space-y-2 pl-4">
+                    <div id="team-vendor-dropdown-content"
+                        class="mt-2 space-y-2 pl-4 transition-all duration-300 ease-in-out"
+                        style="{{ request()->routeIs('team-vendor.*') || request()->routeIs('team.*') || request()->routeIs('vendors.*') ? 'display: block; opacity: 1; transform: scale(1);' : 'display: none; opacity: 0; transform: scale(0.95);' }}">
                         <a href="{{ route('team-vendor.index', ['view' => 'team']) }}"
                             class="flex items-center gap-3 px-4 py-3 rounded-lg transition duration-200 hover:bg-[#F0F0F0] hover:text-black {{ request()->routeIs('team-vendor.index') && request('view') == 'team' ? 'bg-[#012A4A] text-white' : 'text-[#1A1A1A]' }}">
-                            <span class="text-sm font-medium" x-show="open" x-transition>Team Members</span>
+                            <span class="text-sm font-medium sidebar-text">Team Members</span>
                         </a>
                         <a href="{{ route('team-vendor.index', ['view' => 'vendor']) }}"
                             class="flex items-center gap-3 px-4 py-3 rounded-lg transition duration-200 hover:bg-[#F0F0F0] hover:text-black {{ request()->routeIs('team-vendor.index') && request('view') == 'vendor' ? 'bg-[#012A4A] text-white' : 'text-[#1A1A1A]' }}">
-                            <span class="text-sm font-medium" x-show="open" x-transition>Vendors</span>
+                            <span class="text-sm font-medium sidebar-text">Vendors</span>
                         </a>
                     </div>
                 </div>
@@ -107,7 +75,7 @@
                         <path d="M18 22v-3" />
                         <circle cx="10" cy="10" r="3" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Venue</span>
+                    <span class="text-sm font-medium sidebar-text">Venue</span>
                 </a>
                 @else
                 @can('view_venues')
@@ -119,7 +87,7 @@
                         <path d="M18 22v-3" />
                         <circle cx="10" cy="10" r="3" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Venue</span>
+                    <span class="text-sm font-medium sidebar-text">Venue</span>
                 </a>
                 @endcan
                 @endhasrole
@@ -140,7 +108,7 @@
                         <path d="M12 18h.01" />
                         <path d="M16 18h.01" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Event</span>
+                    <span class="text-sm font-medium sidebar-text">Event</span>
                 </a>
                 @else
                 @can('view_events')
@@ -158,7 +126,7 @@
                         <path d="M12 18h.01" />
                         <path d="M16 18h.01" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Event</span>
+                    <span class="text-sm font-medium sidebar-text">Event</span>
                 </a>
                 @endcan
                 @endhasrole
@@ -174,7 +142,7 @@
                         <line x1="16" x2="8" y1="17" y2="17" />
                         <line x1="10" x2="8" y1="9" y2="9" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>My Invoices</span>
+                    <span class="text-sm font-medium sidebar-text">My Invoices</span>
                 </a>
                 @endunlessrole
 
@@ -189,7 +157,7 @@
                         <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
                         <path d="M3 4h8" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Vendors</span>
+                    <span class="text-sm font-medium sidebar-text">Vendors</span>
                 </a>
                 @else
                 @can('view_vendors')
@@ -202,7 +170,7 @@
                         <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
                         <path d="M3 4h8" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Vendors</span>
+                    <span class="text-sm font-medium sidebar-text">Vendors</span>
                 </a>
                 @endcan
                 @endhasrole
@@ -214,7 +182,7 @@
                     <svg class="w-6 h-6 flex-shrink-0 p-1 rounded {{ request()->routeIs('vouchers.*') ? 'bg-[#c1dfeb] text-[#012A4A]' : 'bg-[#012A4A] text-white' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5h14a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 000-4V7a2 2 0 012-2h14z" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Voucher</span>
+                    <span class="text-sm font-medium sidebar-text">Voucher</span>
                 </a>
                 @else
                 @can('view_vouchers')
@@ -223,7 +191,7 @@
                     <svg class="w-6 h-6 flex-shrink-0 p-1 rounded {{ request()->routeIs('vouchers.*') ? 'bg-[#c1dfeb] text-[#012A4A]' : 'bg-[#012A4A] text-white' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5h14a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 000-4V7a2 2 0 012-2h14z" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Voucher</span>
+                    <span class="text-sm font-medium sidebar-text">Voucher</span>
                 </a>
                 @endcan
                 @endhasrole
@@ -238,7 +206,7 @@
                         <path d="M13 17v2" />
                         <path d="M13 11v2" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Tickets</span>
+                    <span class="text-sm font-medium sidebar-text">Tickets</span>
                 </a>
                 @else
                 @can('view_tickets')
@@ -250,7 +218,7 @@
                         <path d="M13 17v2" />
                         <path d="M13 11v2" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Tickets</span>
+                    <span class="text-sm font-medium sidebar-text">Tickets</span>
                 </a>
                 @endcan
                 @endhasrole
@@ -271,7 +239,7 @@
                         <path d="M10 12H8" />
                         <path d="M16 12H14" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>SuperUser Dashboard</span>
+                    <span class="text-sm font-medium sidebar-text">SuperUser Dashboard</span>
                 </a>
 
                 <a href="{{ route('superuser.users.index') }}"
@@ -282,7 +250,7 @@
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                         <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                     </svg>
-                    <span class="text-xs font-medium" x-show="open" x-transition>Manage Users</span>
+                    <span class="text-xs font-medium" class="text-sm font-medium sidebar-text">Manage Users</span>
                 </a>
 
                 <a href="{{ route('superuser.roles.index') }}"
@@ -293,7 +261,7 @@
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                         <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                     </svg>
-                    <span class="text-xs font-medium" x-show="open" x-transition>Manage Roles</span>
+                    <span class="text-xs font-medium" class="text-sm font-medium sidebar-text">Manage Roles</span>
                 </a>
 
                 <a href="{{ route('superuser.invoices.index') }}"
@@ -305,7 +273,7 @@
                         <line x1="16" x2="8" y1="17" y2="17" />
                         <line x1="10" x2="8" y1="9" y2="9" />
                     </svg>
-                    <span class="text-xs font-medium" x-show="open" x-transition>Manage Invoices</span>
+                    <span class="text-xs font-medium" class="text-sm font-medium sidebar-text">Manage Invoices</span>
                 </a>
 
                 <a href="{{ route('superuser.permissions.index') }}"
@@ -313,7 +281,7 @@
                     <svg class="w-5 h-5 flex-shrink-0 p-1 rounded {{ request()->routeIs('superuser.permissions.*') ? 'bg-[#c1dfeb] text-[#012A4A]' : 'bg-[#012A4A] text-white' }}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                     </svg>
-                    <span class="text-xs font-medium" x-show="open" x-transition>Permissions Matrix</span>
+                    <span class="text-xs font-medium" class="text-sm font-medium sidebar-text">Permissions Matrix</span>
                 </a>
 
                 <a href="{{ route('superuser.settings.index') }}"
@@ -322,7 +290,7 @@
                         <circle cx="12" cy="12" r="3" />
                         <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1" />
                     </svg>
-                    <span class="text-xs font-medium" x-show="open" x-transition>Company Settings</span>
+                    <span class="text-xs font-medium" class="text-sm font-medium sidebar-text">Company Settings</span>
                 </a>
             </div>
             @endhasrole
@@ -336,7 +304,7 @@
                         <circle cx="12" cy="12" r="3" />
                         <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1" />
                     </svg>
-                    <span class="text-sm font-medium" x-show="open" x-transition>Company Settings</span>
+                    <span class="text-sm font-medium sidebar-text">Company Settings</span>
                 </a>
             </div>
             @endif
@@ -350,7 +318,7 @@
                 </span>
             </div>
 
-            <div class="flex-1 min-w-0" x-show="open" x-transition>
+            <div class="flex-1 min-w-0" class="text-sm font-medium sidebar-text">
                 <p class="text-sm font-medium truncate text-white flex items-center gap-2">
                     {{ Auth::user()->name }}
 
@@ -369,7 +337,7 @@
 
 
 
-        <div x-show="open" x-transition>
+        <div class="text-sm font-medium sidebar-text">
 
             <!-- Pengaturan -->
             <a href="{{ route('profile.edit') }}"
@@ -385,7 +353,7 @@
                         d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
 
-                <span class="text-sm font-medium" x-show="open" x-transition>Pengaturan</span>
+                <span class="text-sm font-medium sidebar-text">Pengaturan</span>
             </a>
 
 
@@ -402,7 +370,7 @@
                             d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                     </svg>
 
-                    <span class="text-sm font-medium" x-show="open" x-transition>Keluar</span>
+                    <span class="text-sm font-medium sidebar-text">Keluar</span>
                 </button>
             </form>
 
@@ -413,12 +381,45 @@
 </nav>
 
 <!-- Backdrop untuk mobile ketika sidebar terbuka -->
-<div x-show="open && window.innerWidth < 1024"
-    x-transition:enter="transition-opacity ease-out duration-300"
-    x-transition:enter-start="opacity-0"
-    x-transition:enter-end="opacity-100"
-    x-transition:leave="transition-opacity ease-in duration-300"
-    x-transition:leave-start="opacity-100"
-    x-transition:leave-end="opacity-0"
-    @click="open = false"
-    class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"></div>
+<div id="sidebar-backdrop"
+    class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden hidden transition-opacity duration-300"></div>
+
+<script>
+    // Menangani klik pada backdrop untuk menutup sidebar mobile
+    document.addEventListener('DOMContentLoaded', function() {
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const sidebar = document.getElementById('sidebar-nav');
+
+        if (backdrop) {
+            backdrop.addEventListener('click', function() {
+                if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full');
+                    sidebar.classList.remove('translate-x-0');
+                    backdrop.classList.add('hidden');
+                }
+            });
+        }
+
+        // Menangani klik tombol toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+
+                // Toggle ikon
+                const menuIconOpen = document.getElementById('menu-icon-open');
+                const menuIconClose = document.getElementById('menu-icon-close');
+
+                if (menuIconOpen && menuIconClose) {
+                    if (menuIconOpen.style.display === 'none') {
+                        menuIconOpen.style.display = 'block';
+                        menuIconClose.style.display = 'none';
+                    } else {
+                        menuIconOpen.style.display = 'none';
+                        menuIconClose.style.display = 'block';
+                    }
+                }
+            });
+        }
+    });
+</script>

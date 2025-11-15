@@ -13,20 +13,20 @@
         </div>
 
         <!-- Password -->
-        <div class="mt-4" x-data="{ show: false }">
+        <div class="mt-4" id="password-container">
             <x-input-label for="password" :value="__('Password')" />
             <div class="relative">
                 <x-text-input id="password" class="block mt-1 w-full"
-                                x-bind:type="show ? 'text' : 'password'"
+                                type="password"
                                 name="password"
                                 required autocomplete="current-password" />
                 <div class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5">
-                    <button type="button" @click="show = !show" class="text-gray-500 hover:text-gray-700">
-                        <svg x-show="!show" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <button type="button" id="toggle-password" class="text-gray-500 hover:text-gray-700">
+                        <svg id="eye-icon" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                         </svg>
-                        <svg x-show="show" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+                        <svg id="eye-slash-icon" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display: none;">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7 1.274-4.057 5.064-7 9.542-7 .847 0 1.67.127 2.454.364m-6.024 4.458A3 3 0 119.976 12c0 .303.044.594.126.875m-2.992 2.992a10.023 10.023 0 01-4.24-4.24M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18"></path>
                         </svg>
@@ -35,6 +35,29 @@
             </div>
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const passwordInput = document.getElementById('password');
+                const toggleButton = document.getElementById('toggle-password');
+                const eyeIcon = document.getElementById('eye-icon');
+                const eyeSlashIcon = document.getElementById('eye-slash-icon');
+
+                toggleButton.addEventListener('click', function() {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+
+                    // Toggle visibility of icons
+                    if (type === 'text') {
+                        eyeIcon.style.display = 'none';
+                        eyeSlashIcon.style.display = 'block';
+                    } else {
+                        eyeIcon.style.display = 'block';
+                        eyeSlashIcon.style.display = 'none';
+                    }
+                });
+            });
+        </script>
 
         <!-- Remember Me -->
         <div class="block mt-4">

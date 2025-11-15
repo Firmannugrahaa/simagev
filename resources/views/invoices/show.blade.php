@@ -122,7 +122,7 @@
           <div class="mt-4">
             <button
               type="button"
-              @click="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
+              onclick="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
                   detail: {
                       formId: 'invalidate-voucher-form-{{ $invoice->id }}',
                       title: 'Batalkan Voucher',
@@ -246,7 +246,7 @@
                   {{-- Tombol Hapus dengan konfirmasi modal global --}}
                   <button
                     type="button"
-                    @click="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
+                    onclick="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
                         detail: {
                             formId: 'delete-form-payment-{{ $payment->id }}',
                             title: 'Konfirmasi Hapus Pembayaran',

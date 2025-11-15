@@ -89,7 +89,7 @@
                                         </a>
                                         
                                         <button
-                                            @click="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
+                                            onclick="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
                                                 detail: {
                                                     formId: 'delete-form-{{ $member->id }}',
                                                     title: 'Remove Team Member',
@@ -201,7 +201,7 @@
                                                 </a>
                                                 
                                                 <button
-                                                    @click="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
+                                                    onclick="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
                                                         detail: {
                                                             formId: 'delete-vendor-form-{{ $vendor->id }}',
                                                             title: 'Delete Vendor',

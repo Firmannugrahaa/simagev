@@ -1,6 +1,6 @@
 <!-- Delete button with modal confirmation -->
-<button 
-    @click="document.dispatchEvent(new CustomEvent('show-alert-delete-{{ $event->id }}'))"
+<button
+    onclick="document.dispatchEvent(new CustomEvent('show-alert-delete-{{ $event->id }}'))"
     class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
 >
     Delete

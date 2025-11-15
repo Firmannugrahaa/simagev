@@ -42,8 +42,8 @@
                   </a>
 
                   <!-- Delete button with global modal confirmation -->
-                  <button 
-                    @click="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
+                  <button
+                    onclick="window.dispatchEvent(new CustomEvent('open-confirmation-data', {
                         detail: {
                             formId: 'delete-form-{{ $event->id }}',
                             title: 'Konfirmasi Hapus Event',

@@ -12,32 +12,7 @@ class SuperUserPermissionController extends Controller
 {
     public function index()
     {
-        // Get all roles except SuperUser (to prevent tampering with SuperUser permissions)
-        $roles = Role::where('name', '!=', 'SuperUser')->get();
-        $permissions = Permission::all();
-        
-        // Get current role-permission mappings
-        $rolePermissions = [];
-        foreach ($roles as $role) {
-            $rolePermissions[$role->name] = $role->permissions->pluck('id')->toArray();
-        }
-        
-        return view('superuser.permissions', compact('roles', 'permissions', 'rolePermissions'));
-    }
-    
-    public function update(Request $request)
-    {
-        DB::transaction(function () use ($request) {
-            $roles = Role::where('name', '!=', 'SuperUser')->get();
-            
-            foreach ($roles as $role) {
-                $permissionIds = $request->get($role->name, []);
-                $permissions = Permission::whereIn('id', $permissionIds)->get();
-                $role->syncPermissions($permissions);
-            }
-        });
-        
-        return redirect()->route('superuser.permissions.index')->with('status', 'Permissions updated successfully!');
+        return view('superuser.permissions.index');
     }
     
     public function debug()
