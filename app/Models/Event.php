@@ -51,8 +51,8 @@ class Event extends Model
             ->withPivot('agreed_price', 'contract_details', 'status');
     }
 
-    public function invoice(): HasOne
+    public function invoices(): HasMany
     {
-        return $this->hasOne(Invoice::class);
+        return $this->hasMany(Invoice::class);
     }
 }

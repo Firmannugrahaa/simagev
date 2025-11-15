@@ -13,6 +13,7 @@ use App\Http\Controllers\TeamController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TeamVendorController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CalendarController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -89,6 +90,9 @@ Route::middleware('auth')->group(function () {
     //7. Route untuk membatalkan voucher dari invoice
     Route::post('invoices/{invoice}/invalidate-voucher', [InvoiceController::class, 'invalidateVoucher'])
         ->name('invoice.invalidateVoucher');
+
+    // Calendar View
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
 });
 
 use App\Http\Controllers\SuperUserPermissionController;
